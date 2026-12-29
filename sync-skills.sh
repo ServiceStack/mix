@@ -9,7 +9,7 @@
 # Usage: ./sync-skills.sh
 #
 # Edit skills in the templates, not here, then run ./sync_skills.sh in NetCoreTemplates before running this.
-# This only updates the folders. Publish a changed folder to update its gist.
+# This only updates the folders. Run the x-publish alias in each changed folder, e.g. skills/react, to update its gist.
 # AGENTS.md isn't included as it's specific to each project, and add-in would replace an existing one.
 
 set -euo pipefail
