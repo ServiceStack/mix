@@ -11,6 +11,10 @@ All APIs are called with the generated Request DTOs. `AGENTS.md` has their locat
 
 These examples use TypeScript in a `.vue` file. In `.mjs` components use the same code without the types, with the markup in `template` and the state returned from `setup()`.
 
+## Look up components
+
+If the project has a `node_modules/@servicestack/vue/docs` folder, it has the docs for the installed version. `README.md` lists every component and function with the page it's on, and each page has examples followed by every prop, event and slot. `AutoQuerySchema` is in `json-schema.md`. Otherwise use [docs.servicestack.net/vue](https://docs.servicestack.net/vue/). Read the page of a component before using more than what's shown here, instead of searching the library's compiled code.
+
 ## Choose the simplest option
 
 | Need | Use |
@@ -33,6 +37,9 @@ Grids and Auto forms are generated from the API's metadata, so change labels, in
 <AutoQuerySchema type="Booking">
     <template #name="{ name }"><b>{{ name }}</b></template>
 </AutoQuerySchema>
+
+<!-- Run code after a row is saved or deleted -->
+<AutoQuerySchema type="Booking" @save="(response, { operation }) => refresh()" @delete="row => refresh()" />
 
 <!-- When a table has several APIs of the same kind, name the ones to use and give each grid its own id -->
 <AutoQuerySchema id="MyLoans" apis="QueryMyLoans,CreateLoan,UpdateLoan,DeleteLoan" />
@@ -101,4 +108,12 @@ const api = client.swrEffect(() => new Hello({ name: props.name }))
 
 In projects with Vue Router, protect pages by adding their path to `guards` in `src/lib/gateway.ts`, like `Requires.role('/bookings', 'Employee')`. It applies to every path that starts with it, so `/loans` also protects `/loans-all`.
 
-Docs and examples for all components: [docs.servicestack.net/vue](https://docs.servicestack.net/vue/)
+## Verify
+
+Run the frontend checks in `AGENTS.md`, then view the page in the running App. If the project has the `new-ui` skill, use its script:
+
+```bash
+node .claude/skills/new-ui/check-page.mjs /bookings
+```
+
+It opens the page as each development user, reports errors and failed requests, and saves screenshots to look at, including dark mode and a small screen. See the top of the file for its options, like `--run` to click and type on the page.

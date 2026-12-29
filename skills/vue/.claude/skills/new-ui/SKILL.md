@@ -53,8 +53,26 @@ Only build it by hand, with the API client and input components, if the descript
 
 1. Run the frontend checks, tests and production build
 2. Add a test for any logic you wrote. The Auto components don't need their own
-3. Start the App and open the page if you have a browser. Try it as each kind of user, including one without access, in light and dark mode and at a small width. Create, edit and delete a row if it supports them. Then stop the App
+3. Start the App and check the page with the script in this skill's folder:
+
+   ```bash
+   node .claude/skills/new-ui/check-page.mjs /bookings
+   ```
+
+   It opens the page as each development user and without signing in, reports errors, failed requests and redirects, and saves screenshots, including dark mode and a small screen. Check that only the right users can open it, and look at the screenshots
+4. If the page can change data, try it by creating, editing and deleting a row as one of its users. Write the steps in a file outside the project, and remove any rows they leave behind:
+
+   ```js
+   // node .claude/skills/new-ui/check-page.mjs /bookings --users employee@email.com --run /tmp/steps.mjs
+   export default async ({ page, shot }) => {
+       await page.getByRole('button', { name: 'Create Booking' }).click()
+       await page.getByLabel('Name').fill('Test')
+       await shot('create') // saves a screenshot
+   }
+   ```
+
+5. Stop the App
 
 ## 5. Report
 
-Give the page's URL, who can open it and what they can do on it. List any assumptions, and anything that wasn't checked, such as the page not being viewed in a browser. Don't commit the changes unless asked.
+Give the page's URL, who can open it and what they can do on it. List any assumptions, and anything that wasn't checked, such as when the script couldn't run. Don't commit the changes unless asked.

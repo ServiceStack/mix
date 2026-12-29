@@ -11,6 +11,10 @@ All APIs are called with the generated Request DTOs in `@/lib/dtos`. If one is m
 
 The examples use the Bookings APIs, which not every project has.
 
+## Look up components
+
+The docs for the installed version are in `MyApp.Client/node_modules/@servicestack/react/docs`. `README.md` lists every component and hook with the page it's on, and each page has examples followed by every prop. `AutoQuerySchema` is in `schema-components.md`. Read the page of a component before using more than what's shown here, instead of searching the library's compiled code. If the folder doesn't exist, update `@servicestack/react` or use [react.servicestack.net](https://react.servicestack.net).
+
 ## Choose the simplest option
 
 | Need | Use |
@@ -29,6 +33,9 @@ The examples use the Bookings APIs, which not every project has.
 
 // Custom cells are given the row
 <AutoQuerySchema type="Booking" columnSlots={{ name: (x: Booking) => <b>{x.name}</b> }} />
+
+// Run code after a row is saved or deleted
+<AutoQuerySchema type="Booking" onSave={(response, { operation }) => refresh()} onDelete={row => refresh()} />
 
 // When a table has several APIs of the same kind, name the ones to use and give each grid its own id
 <AutoQuerySchema id="MyLoans" apis={['QueryMyLoans', 'CreateLoan', 'UpdateLoan', 'DeleteLoan']} />
@@ -121,6 +128,10 @@ export default ValidateAuth(BookingsPage, { role: 'Employee' })
 
 ## Verify
 
-Run `npm run check` and `npm run test:run` in `MyApp.Client`, then view the page in the running App.
+Run `npm run check` and `npm run test:run` in `MyApp.Client`, then [check the page in a browser](../new-ui/check-page.mjs) with the App running:
 
-All components and their props are in `node_modules/@servicestack/react/dist/index.d.ts`, with examples at [react.servicestack.net](https://react.servicestack.net).
+```bash
+node .claude/skills/new-ui/check-page.mjs /bookings
+```
+
+It opens the page as each development user, reports errors and failed requests, and saves screenshots to look at, including dark mode and a small screen. See the top of the file for its options, like `--run` to click and type on the page.

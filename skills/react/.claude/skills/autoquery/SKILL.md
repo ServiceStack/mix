@@ -295,7 +295,7 @@ Each property on a Query DTO filters by the field in its name:
 
 - Multiple filters are combined with `AND`
 - These also work in the query string without a property, but only properties are included in generated DTOs
-- **A name that doesn't match a field is ignored and returns unfiltered results.** Always test a new filter with a value that excludes rows. In Development, `/_dev/status` lists the names that were ignored
+- **A name that doesn't match a field is ignored and returns unfiltered results.** Always test a new filter with a value that excludes rows. `npm run check:app` in `MyApp` reports properties that don't filter anything, and in Development `/_dev/status` lists the names in requests that were ignored
 - For anything else use `[QueryDbField(Template = "...", Field = "...")]`, or a custom implementation
 
 Every Query API also supports:
