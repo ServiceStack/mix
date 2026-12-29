@@ -39,7 +39,8 @@ Only add UI if the description asks for it, using the project's UI skill.
 1. Run any new migrations with `npm run migrate` in `MyApp`, then `npm run check:app` and fix what it reports
 2. Add tests for each API, including that users without access are refused and, if rows have an owner, that other users can't read or change them
 3. Run all backend tests
-4. Start the App to update the generated DTOs, call each new API with `curl`, then stop the App
+4. Call each new API with the `api` task in the `servicestack-api` skill, as a user with access and one without
+5. Start the App to update the generated DTOs, then stop it
 
 ## 4. Report
 

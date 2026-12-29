@@ -1,6 +1,6 @@
 ---
 name: servicestack-api
-description: Create, change, protect, call or test ServiceStack C# APIs. Use for work on Request/Response DTOs in MyApp.ServiceModel, Services in MyApp.ServiceInterface, validation, auth and roles, signing in with curl, API integration tests, or when an API returns an unexpected result.
+description: Create, change, protect, call or test ServiceStack C# APIs. Use for work on Request/Response DTOs in MyApp.ServiceModel, Services in MyApp.ServiceInterface, validation, auth and roles, calling APIs from the command line, API integration tests, or when an API returns an unexpected result.
 ---
 
 # ServiceStack APIs
@@ -128,7 +128,27 @@ If the UI uses generated TypeScript or JavaScript DTOs, update them as described
 
 ## 5. Verify
 
-Restart the App, as hot reload doesn't add new APIs, then call it. `AGENTS.md` describes how to run it, and lists the URL and the users created in development. This example uses the Bookings APIs, which not every project has:
+Call the API from the `MyApp` folder. This doesn't need the App to be running, and always uses the latest code. `--as` takes the email of a user created in development, which `AGENTS.md` lists. Leave it out to call the API without signing in. These examples use the Bookings APIs, which not every project has:
+
+```bash
+dotnet run --AppTasks="api:QueryBookings?Id=1" --as employee@email.com
+dotnet run --AppTasks="api:CreateBooking" --as employee@email.com <<< \
+  '{"name":"Test","roomType":"Queen","roomNumber":5,"cost":99,"bookingStartDate":"2030-01-01"}'
+dotnet run --AppTasks="api:UpdateBooking" --as employee@email.com <<< '{"id":1,"cost":101}'
+```
+
+It prints the status and response, with the SQL of a failed `500`, and exits with an error code if the request failed. Changes are saved to the development database, so undo any that shouldn't be kept. Write `;` in a query string as `%3B`.
+
+| Response | Meaning |
+|---|---|
+| 401, or 302 to a login page | Not signed in, use `--as` |
+| 403, or 302 to `AccessDenied` | Signed in without the required role |
+| 400 | Invalid, see `responseStatus.errors` for each field |
+| 404 | The API doesn't exist in the running App. Use the name it suggests, or restart a running App if it's new |
+
+### Call a running App
+
+The `api` task needs ServiceStack v10.7 or later, with `app.UseDevFeature()` in `Program.cs`. If it isn't available, or to test what the task doesn't run, like file uploads and middleware in `Program.cs`, restart the App and sign in with `curl`:
 
 ```bash
 B=https://localhost:5001; J=$(mktemp)
@@ -136,24 +156,16 @@ curl -ks -o /dev/null -w '%{http_code}\n' -c $J $B/api/Authenticate -H 'content-
   -d '{"provider":"credentials","userName":"employee@email.com","password":"p@55wOrd"}'
 
 curl -ks -b $J "$B/api/QueryBookings?Id=1"
-curl -ks -b $J $B/api/CreateBooking -H 'content-type: application/json' \
-  -d '{"name":"Test","roomType":"Queen","roomNumber":5,"cost":99,"bookingStartDate":"2030-01-01"}'
-curl -ks -b $J -X PATCH $B/api/UpdateBooking -H 'content-type: application/json' -d '{"id":1,"cost":101}'
 ```
 
-| Response | Meaning |
-|---|---|
-| 401, or 302 to a login page | Not signed in, use the cookies from `Authenticate` |
-| 403, or 302 to `AccessDenied` | Signed in without the required role |
-| 400 | Invalid, see `responseStatus.errors` for each field |
-| 404 | The API doesn't exist in the running App. Use the name it suggests, or restart the App if it's new |
-
-Unknown query string parameters and JSON properties are ignored. In Development, both these and failed requests are recorded:
+Unknown query string parameters and JSON properties are ignored. In Development, a running App records both these and failed requests:
 
 ```bash
 curl -ks $B/_dev/status      # Ignored names and other problems in the running App
 curl -ks $B/_dev/requests    # Failed requests with their input, error and SQL
 ```
+
+### Add tests
 
 Then add a test to `MyApp.Tests`. If it has a `TestApp.cs`, use it to test the real App in-memory with a new database, following `BookingsTests.cs`:
 

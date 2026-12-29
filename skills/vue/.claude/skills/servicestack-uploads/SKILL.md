@@ -101,7 +101,7 @@ Download or display the file from its URL, e.g. `/uploads/receipts/...`.
 curl -ks -b $J $B/api/CreateReceipt -F description=Lunch -F 'fileUrl=@receipt.pdf'
 ```
 
-`$B` and `$J` are the base URL and sign in cookies from the `servicestack-api` skill. Then add tests, sending the file with the `HttpClient` of a signed in user:
+`$B` and `$J` are the base URL and sign in cookies from "Call a running App" in the `servicestack-api` skill. Then add tests, sending the file with the `HttpClient` of a signed in user:
 
 ```csharp
 var client = await app.CreateApiClientAsync("employee@email.com");
