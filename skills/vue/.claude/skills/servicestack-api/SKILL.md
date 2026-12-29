@@ -139,6 +139,8 @@ dotnet run --AppTasks="api:UpdateBooking" --as employee@email.com <<< '{"id":1,"
 
 It prints the status and response, with the SQL of a failed `500`, and exits with an error code if the request failed. Changes are saved to the development database, so undo any that shouldn't be kept. Write `;` in a query string as `%3B`.
 
+Names in the query string or JSON body that don't exist are ignored, so a misspelled filter still returns a `200` with unfiltered results. These are listed as `WARN` after the response. Fix them before relying on the result.
+
 | Response | Meaning |
 |---|---|
 | 401, or 302 to a login page | Not signed in, use `--as` |
@@ -158,7 +160,7 @@ curl -ks -o /dev/null -w '%{http_code}\n' -c $J $B/api/Authenticate -H 'content-
 curl -ks -b $J "$B/api/QueryBookings?Id=1"
 ```
 
-Unknown query string parameters and JSON properties are ignored. In Development, a running App records both these and failed requests:
+In Development, a running App records ignored AutoQuery filters and JSON properties, and failed requests:
 
 ```bash
 curl -ks $B/_dev/status      # Ignored names and other problems in the running App
